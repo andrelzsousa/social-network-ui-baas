@@ -33,6 +33,8 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { createUser } from "@/api/auth";
+import { toast } from "sonner";
 
 const formSchema = z
   .object({
@@ -43,7 +45,7 @@ const formSchema = z
       message: "Por favor, insira um email válido.",
     }),
     dob: z.date({
-      required_error: "A data de nascimento é obrigatória.",
+      error: "A data de nascimento é obrigatória.",
     }),
     password: z.string().min(6, {
       message: "A senha deve ter pelo menos 6 caracteres.",
@@ -68,8 +70,15 @@ export function SignUpForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const res = await createUser(values.email, values.password);
+
+    if (!res) {
+      toast.error("Erro ao fazer login");
+      return;
+    }
+
+    toast.success("Login realizado com sucesso");
   }
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {

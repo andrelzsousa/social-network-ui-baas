@@ -23,6 +23,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import { signIn } from "@/api/auth";
+import { toast } from "sonner";
 
 const formSchema = z.object({
   email: z.string().email({
@@ -42,8 +44,15 @@ export function LoginForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const res = await signIn(values.email, values.password);
+
+    if (!res) {
+      toast.error("Erro ao fazer login");
+      return;
+    }
+
+    toast.success("Login realizado com sucesso");
   }
 
   return (
