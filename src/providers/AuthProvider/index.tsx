@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./context";
-import { onAuthStateChanged, User } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { usePathname, useRouter } from "next/navigation";
 import { AppRoutes, isPrivateRoute, isPublicRoute } from "@/lib/routes";
+import { User } from "@/types/user";
+import { getUserDocument } from "@/api/user";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -13,8 +15,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user as User | null);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userDoc = await getUserDocument(user.uid);
+        setUser(userDoc as User);
+      } else {
+        setUser(null);
+      }
       setIsLoading(false);
     });
 

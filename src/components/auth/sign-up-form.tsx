@@ -36,7 +36,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { createUser } from "@/api/auth";
 import { toast } from "sonner";
 
-const formSchema = z
+export const SignUpFormSchema = z
   .object({
     username: z.string().min(2, {
       message: "O nome de usuário deve ter pelo menos 2 caracteres.",
@@ -60,8 +60,8 @@ const formSchema = z
 
 export function SignUpForm() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof SignUpFormSchema>>({
+    resolver: zodResolver(SignUpFormSchema),
     defaultValues: {
       username: "",
       email: "",
@@ -70,15 +70,15 @@ export function SignUpForm() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    const res = await createUser(values.email, values.password);
+  async function onSubmit(values: z.infer<typeof SignUpFormSchema>) {
+    const res = await createUser(values);
 
     if (!res) {
-      toast.error("Erro ao fazer login");
+      toast.error("Erro ao criar conta");
       return;
     }
 
-    toast.success("Login realizado com sucesso");
+    toast.success("Conta criada com sucesso");
   }
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {

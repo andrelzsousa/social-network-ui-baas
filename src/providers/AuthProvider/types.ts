@@ -1,4 +1,4 @@
-import { User } from "firebase/auth";
+import { User } from "@/types/user";
 
 export type AuthContextType = {
   user: User | null;
