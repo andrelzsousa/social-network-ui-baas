@@ -65,7 +65,10 @@ export function CreatePostDialog({
 
     setSubmitting(true);
     try {
-      const newPost = await createPost(user, { content: values.content });
+      const newPost = await createPost(user, {
+        content: values.content,
+        image: values.image,
+      });
       onPostCreated(newPost);
       form.reset();
       setImagePreview(null);

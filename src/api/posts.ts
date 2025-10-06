@@ -13,17 +13,26 @@ import {
 import { db } from "@/lib/firebase";
 import { Post, Comment } from "@/types";
 import { User } from "@/types/user";
+import { uploadFile } from "./storage";
 
-export const createPost = async (
-  user: User,
-  postData: Pick<Post, "content">
-) => {
+interface CreatePostData {
+  content: string;
+  image?: File;
+}
+
+export const createPost = async (user: User, postData: CreatePostData) => {
+  let imageUrl = "";
+  if (postData.image) {
+    const filePath = `posts/${user.id}/${Date.now()}_${postData.image.name}`;
+    imageUrl = await uploadFile(postData.image, filePath);
+  }
+
   const postPayload = {
     content: postData.content,
     authorId: user.id,
     authorName: user.username,
     authorImageUrl: user.profileImage || "",
-    imageUrl: "",
+    imageUrl,
     likesCount: 0,
     commentsCount: 0,
     createdAt: serverTimestamp(),
@@ -40,7 +49,7 @@ export const createPost = async (
       avatarUrl: user.profileImage || "",
     },
     commentsCount: 0,
-    imageUrl: "",
+    imageUrl,
     likes: 0,
     comments: [],
     createdAt: new Date().toISOString(),
