@@ -19,4 +19,6 @@ export interface Post {
   likes: number;
   comments: Comment[];
   createdAt: string;
+  isLiked?: boolean;
+  commentsCount: number;
 }

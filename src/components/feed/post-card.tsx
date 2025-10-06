@@ -8,26 +8,25 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { Post } from "@/types";
+import { Comment, Post } from "@/types";
 import { format } from "date-fns";
 import { Heart, MessageCircle, User } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
 
 interface PostCardProps {
   post: Post;
   onCommentClick: (post: Post) => void;
+  onLikeToggle: (postId: string, isLiked: boolean) => void;
+  comments: Comment[];
 }
 
-export function PostCard({ post, onCommentClick }: PostCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(post.likes);
-
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    setLikeCount(isLiked ? likeCount - 1 : likeCount + 1);
-  };
-
+export function PostCard({
+  post,
+  onCommentClick,
+  onLikeToggle,
+  comments,
+}: PostCardProps) {
+  console.log(post);
   return (
     <Card className="w-full">
       <CardHeader>
@@ -61,17 +60,20 @@ export function PostCard({ post, onCommentClick }: PostCardProps) {
         )}
       </CardContent>
       <CardFooter className="flex justify-between">
-        <Button variant="ghost" onClick={handleLike}>
+        <Button
+          variant="ghost"
+          onClick={() => onLikeToggle(post.id, !!post.isLiked)}
+        >
           <Heart
             className={`mr-2 h-5 w-5 ${
-              isLiked ? "fill-red-500 text-red-500" : ""
+              post.isLiked ? "fill-red-500 text-red-500" : ""
             }`}
           />
-          {likeCount}
+          {post.likes}
         </Button>
         <Button variant="ghost" onClick={() => onCommentClick(post)}>
           <MessageCircle className="mr-2 h-5 w-5" />
-          {post.comments.length}
+          {comments.length}
         </Button>
       </CardFooter>
     </Card>

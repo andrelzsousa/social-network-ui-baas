@@ -27,6 +27,8 @@ import { mockUsers } from "@/_mocks/users";
 import Image from "next/image";
 import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
+import { useAuth } from "@/providers/AuthProvider/useAuth";
+import { createPost } from "@/api/posts";
 
 interface CreatePostDialogProps {
   isOpen: boolean;
@@ -45,6 +47,8 @@ export function CreatePostDialog({
   onPostCreated,
 }: CreatePostDialogProps) {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isSubmitting, setSubmitting] = useState(false);
+  const { user } = useAuth();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -52,20 +56,26 @@ export function CreatePostDialog({
     },
   });
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
-    const newPost: Post = {
-      id: Math.random().toString(),
-      content: values.content,
-      user: mockUsers[0],
-      likes: 0,
-      comments: [],
-      createdAt: new Date().toISOString(),
-      imageUrl: imagePreview || undefined,
-    };
-    onPostCreated(newPost);
-    form.reset();
-    setImagePreview(null);
-    onOpenChange(false);
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    if (!user) {
+      // Idealmente, o botão estaria desabilitado se não houver usuário
+      console.error("Usuário não autenticado");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const newPost = await createPost(user, { content: values.content });
+      onPostCreated(newPost);
+      form.reset();
+      setImagePreview(null);
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Erro ao criar o post:", error);
+      // Aqui você pode adicionar um feedback para o usuário (ex: um toast)
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -158,7 +168,9 @@ export function CreatePostDialog({
               )}
             />
             <DialogFooter>
-              <Button type="submit">Postar</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Postando..." : "Postar"}
+              </Button>
             </DialogFooter>
           </form>
         </Form>
